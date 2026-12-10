@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/ui/StatusBadge";
@@ -46,6 +46,13 @@ export default function ReceptionMembersPage() {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
 
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("fitsphere_members") || "[]");
+    if (saved.length > 0) {
+      setMembers([...saved, ...INITIAL_MEMBERS]);
+    }
+  }, []);
+
   const visibleMembers = members.filter((m) => {
     const matchesFilter = filter === "all" || m.status === filter;
     const matchesQuery =
@@ -60,6 +67,14 @@ export default function ReceptionMembersPage() {
         m.id === id ? { ...m, status: "active", expiresIn: "30 days left" } : m
       )
     );
+
+    const saved = JSON.parse(localStorage.getItem("fitsphere_members") || "[]");
+    if (saved.length > 0) {
+      const updatedSaved = saved.map((m) =>
+        m.id === id ? { ...m, status: "active", expiresIn: "30 days left" } : m
+      );
+      localStorage.setItem("fitsphere_members", JSON.stringify(updatedSaved));
+    }
   };
 
   return (
@@ -71,9 +86,14 @@ export default function ReceptionMembersPage() {
             Look up member plans, spot expired passes, and process renewals.
           </p>
         </div>
-        <Link href="/dashboard/checkin">
-          <Button>Go to Check-In</Button>
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/dashboard/register-member">
+            <Button variant="secondary">+ Register Walk-In</Button>
+          </Link>
+          <Link href="/dashboard/checkin">
+            <Button>Go to Check-In</Button>
+          </Link>
+        </div>
       </div>
 
       <Card title="All Registered Members" subtitle={`${visibleMembers.length} shown`}>

@@ -15,15 +15,17 @@ const ROLE_LINKS = {
     { href: "/dashboard", label: "My Schedule" },
     { href: "/dashboard/attendance", label: "Class Roster" },
   ],
- receptionist: [
-  { href: "/dashboard/checkin", label: "Front Desk Check-In" },
-  { href: "/dashboard/members", label: "Member Lookup" },
-],
-  admin: [
+receptionist: [
+    { href: "/dashboard/checkin", label: "Front Desk Check-In" },
+    { href: "/dashboard/members", label: "Member Lookup" },
+    { href: "/dashboard/register-member", label: "Register Member" },
+  ],
+admin: [
     { href: "/dashboard", label: "Admin Overview" },
     { href: "/dashboard/members", label: "Members" },
     { href: "/dashboard/classes", label: "Manage Classes" },
     { href: "/dashboard/plans", label: "Membership Plans" },
+    { href: "/dashboard/staff", label: "Staff & Coaches" },
   ],
 };
 

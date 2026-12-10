@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Card from "@/components/ui/Card";
 import StatusBadge from "@/components/ui/StatusBadge";
 import Button from "@/components/ui/Button";
@@ -62,6 +62,15 @@ export default function CheckInPage() {
   const [logs, setLogs] = useState(INITIAL_LOGS);
   const [alert, setAlert] = useState(null);
 
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("fitsphere_members") || "[]");
+    if (saved.length > 0) {
+      const merged = [...saved, ...INITIAL_MEMBERS];
+      setMembers(merged);
+      setSelectedId(merged[0].id);
+    }
+  }, []);
+
   const filteredMembers = members.filter(
     (m) =>
       m.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -104,16 +113,26 @@ export default function CheckInPage() {
   };
 
   const handleQuickRenew = (memberId) => {
-    setMembers((prev) =>
-      prev.map((m) =>
+    const updated = members.map((m) =>
+      m.id === memberId
+        ? { ...m, status: "active", expiresIn: "30 days left" }
+        : m
+    );
+    setMembers(updated);
+
+    const saved = JSON.parse(localStorage.getItem("fitsphere_members") || "[]");
+    if (saved.length > 0) {
+      const updatedSaved = saved.map((m) =>
         m.id === memberId
           ? { ...m, status: "active", expiresIn: "30 days left" }
           : m
-      )
-    );
+      );
+      localStorage.setItem("fitsphere_members", JSON.stringify(updatedSaved));
+    }
+
     setAlert({
       type: "success",
-      text: `Membership renewed for +30 days. You can now check in the member.`,
+      text: "Membership renewed for +30 days. You can now check in the member.",
     });
   };
 
@@ -127,7 +146,8 @@ export default function CheckInPage() {
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700">
-          Today’s Check-Ins: <span className="text-base font-extrabold text-orange-600">{logs.length}</span>
+          Today’s Check-Ins:{" "}
+          <span className="text-base font-extrabold text-orange-600">{logs.length}</span>
         </div>
       </div>
 
@@ -151,7 +171,7 @@ export default function CheckInPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search e.g. Yordanos or M-103..."
+              placeholder="Search e.g. Yordanos or M-105..."
               className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-orange-500 focus:outline-none focus:ring-2 focus:ring-orange-500/20"
             />
 
